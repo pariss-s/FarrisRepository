@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   MapPin,
+  Heart,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import type { Book, Loan, PublicUser } from '../types';
@@ -67,6 +68,33 @@ function getConventionalShelfGuide(book: Book) {
 }
 
 type SortOption = 'newest' | 'year' | 'title' | 'available';
+
+const FAVORITES_STORAGE_KEY = 'farris_favorite_book_ids';
+const DEFAULT_FAVORITE_IDS = [
+  'bk-001',
+  'bk-002',
+  'bk-003',
+  'bk-004',
+  'bk-005',
+  'bk-007',
+  'bk-013',
+  'bk-016',
+];
+
+function loadInitialFavoriteIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((id): id is string => typeof id === 'string');
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return DEFAULT_FAVORITE_IDS;
+}
 
 function getCategoryCoverGradient(category: string): string {
   switch (category) {
@@ -143,6 +171,30 @@ export function CatalogSection({
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [detailBook, setDetailBook] = useState<Book | null>(null);
   const [shelfLocationBook, setShelfLocationBook] = useState<Book | null>(null);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(loadInitialFavoriteIds);
+
+  function toggleFavorite(bookId: string) {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(bookId)
+        ? prev.filter((id) => id !== bookId)
+        : [...prev, bookId];
+      try {
+        window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  }
+
+  function resetDefaultFavorites() {
+    setFavoriteIds(DEFAULT_FAVORITE_IDS);
+    try {
+      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(DEFAULT_FAVORITE_IDS));
+    } catch {
+      // Ignore storage write errors
+    }
+  }
 
   // Borrow form state
   const [durationDays, setDurationDays] = useState(7);
@@ -264,6 +316,25 @@ export function CatalogSection({
 
   const isSearchingOrFiltering =
     search.trim().length > 0 || activeCategory !== 'Semua' || availableOnly;
+
+  const favoriteBooks = useMemo(() => {
+    const favSet = new Set(favoriteIds);
+    const list = books.filter((b) => favSet.has(b.id));
+    if (sortBy === 'title') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title, 'id'));
+    }
+    if (sortBy === 'year') {
+      return [...list].sort(
+        (a, b) => b.year - a.year || b.createdAt.localeCompare(a.createdAt)
+      );
+    }
+    if (sortBy === 'available') {
+      return [...list].sort((a, b) => b.availableCopies - a.availableCopies);
+    }
+    return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [books, favoriteIds, sortBy]);
+
+  const displayedCatalogBooks = isSearchingOrFiltering ? filteredBooks : favoriteBooks;
 
   const totalAvailableCopies = useMemo(
     () => books.reduce((sum, b) => sum + b.availableCopies, 0),
@@ -407,6 +478,7 @@ export function CatalogSection({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {newestBooks.map((book) => {
               const isAvailable = book.availableCopies > 0;
+              const isFav = favoriteIds.includes(book.id);
               return (
                 <article
                   key={`newest-${book.id}`}
@@ -421,8 +493,22 @@ export function CatalogSection({
                       <BookCover book={book} />
                     </button>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="text-[11px] font-medium text-indigo-700 truncate">
-                        Terbit {book.year} · {book.category}
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="text-[11px] font-medium text-indigo-700 truncate">
+                          Terbit {book.year} · {book.category}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(book.id)}
+                          aria-label={isFav ? `Hapus ${book.title} dari favorit` : `Tambahkan ${book.title} ke favorit`}
+                          className={`p-1 rounded-md transition-colors shrink-0 cursor-pointer ${
+                            isFav
+                              ? 'text-rose-600 bg-rose-50 hover:bg-rose-100'
+                              : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+                          }`}
+                        >
+                          <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-600' : ''}`} />
+                        </button>
                       </div>
                       <button
                         type="button"
@@ -470,14 +556,24 @@ export function CatalogSection({
         </div>
       )}
 
-      {/* Results Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-slate-900">
-          {isSearchingOrFiltering ? 'Hasil Pencarian Koleksi' : 'Semua Koleksi Katalog'}
-        </h2>
+      {/* Koleksi Favorit / Hasil Pencarian Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          {!isSearchingOrFiltering && (
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600">
+              <Heart className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
+              <span>Pilihan Pembaca</span>
+            </div>
+          )}
+          <h2 className="text-lg font-bold text-slate-900 mt-0.5">
+            {isSearchingOrFiltering ? 'Hasil Pencarian Koleksi' : 'Koleksi Favorit'}
+          </h2>
+        </div>
         <div className="flex items-center gap-3 text-xs text-slate-500 tabular-nums">
           <span>
-            Menampilkan {filteredBooks.length} dari {books.length} judul
+            {isSearchingOrFiltering
+              ? `Menampilkan ${displayedCatalogBooks.length} dari ${books.length} judul`
+              : `Menampilkan ${displayedCatalogBooks.length} koleksi favorit`}
           </span>
           {isSearchingOrFiltering && (
             <button
@@ -487,7 +583,7 @@ export function CatalogSection({
                 setActiveCategory('Semua');
                 setAvailableOnly(false);
               }}
-              className="text-blue-700 hover:text-blue-800 font-medium cursor-pointer"
+              className="text-indigo-700 hover:text-indigo-800 font-medium cursor-pointer"
             >
               Reset Filter
             </button>
@@ -495,31 +591,52 @@ export function CatalogSection({
         </div>
       </div>
 
-      {/* Book Catalog Grid */}
-      {filteredBooks.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-lg p-12 text-center space-y-3">
-          <p className="text-sm font-medium text-slate-900">
-            Tidak ada buku yang sesuai dengan kriteria pencarian Anda.
-          </p>
-          <p className="text-xs text-slate-500">
-            Coba ubah kata kunci, nonaktifkan filter ketersediaan, atau pilih kategori lain.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearch('');
-              setActiveCategory('Semua');
-              setAvailableOnly(false);
-            }}
-            className="px-4 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md cursor-pointer"
-          >
-            Tampilkan Semua Koleksi
-          </button>
+      {/* Koleksi Favorit / Search Results Grid */}
+      {displayedCatalogBooks.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-3">
+          {isSearchingOrFiltering ? (
+            <>
+              <p className="text-sm font-medium text-slate-900">
+                Tidak ada buku yang sesuai dengan kriteria pencarian Anda.
+              </p>
+              <p className="text-xs text-slate-500">
+                Coba ubah kata kunci, nonaktifkan filter ketersediaan, atau pilih kategori lain.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setActiveCategory('Semua');
+                  setAvailableOnly(false);
+                }}
+                className="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer"
+              >
+                Kembali ke Koleksi Favorit
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium text-slate-900">
+                Daftar Koleksi Favorit Anda masih kosong.
+              </p>
+              <p className="text-xs text-slate-500">
+                Klik ikon hati pada buku di Koleksi Terbaru atau gunakan pencarian untuk menambahkan favorit.
+              </p>
+              <button
+                type="button"
+                onClick={resetDefaultFavorites}
+                className="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer"
+              >
+                Muat Koleksi Favorit Pilihan
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {filteredBooks.map((book) => {
+          {displayedCatalogBooks.map((book) => {
             const isAvailable = book.availableCopies > 0;
+            const isFav = favoriteIds.includes(book.id);
             return (
               <article
                 key={book.id}
@@ -535,8 +652,22 @@ export function CatalogSection({
                       <BookCover book={book} />
                     </button>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="text-[11px] font-medium text-indigo-700 truncate">
-                        {book.category} · {book.shelfLocation} · {book.year}
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="text-[11px] font-medium text-indigo-700 truncate">
+                          {book.category} · {book.shelfLocation} · {book.year}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(book.id)}
+                          aria-label={isFav ? `Hapus ${book.title} dari favorit` : `Tambahkan ${book.title} ke favorit`}
+                          className={`p-1 rounded-md transition-colors shrink-0 cursor-pointer ${
+                            isFav
+                              ? 'text-rose-600 bg-rose-50 hover:bg-rose-100'
+                              : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+                          }`}
+                        >
+                          <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-600' : ''}`} />
+                        </button>
                       </div>
                       <button
                         type="button"
