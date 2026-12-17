@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Search,
@@ -12,6 +12,15 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import type { Book, Loan, PublicUser } from '../types';
+import heroAtriumImg from '../assets/images/hero_library_atrium_1797530624254.jpg';
+import heroReadingHallImg from '../assets/images/hero_reading_hall_1797530626311.jpg';
+import heroArchiveShelvesImg from '../assets/images/hero_archive_shelves_1797530624794.jpg';
+
+const HERO_BACKDROPS = [
+  { src: heroAtriumImg, label: 'Atrium Utama' },
+  { src: heroReadingHallImg, label: 'Ruang Baca' },
+  { src: heroArchiveShelvesImg, label: 'Galeri Rak Koleksi' },
+];
 
 interface CatalogSectionProps {
   books: Book[];
@@ -172,6 +181,14 @@ export function CatalogSection({
   const [detailBook, setDetailBook] = useState<Book | null>(null);
   const [shelfLocationBook, setShelfLocationBook] = useState<Book | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(loadInitialFavoriteIds);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % HERO_BACKDROPS.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   function toggleFavorite(bookId: string) {
     setFavoriteIds((prev) => {
@@ -346,34 +363,70 @@ export function CatalogSection({
       {/* Editorial Hero Banner + Elevated Search & Filter Dock */}
       <div className="space-y-4">
         <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-6 sm:p-8 shadow-sm">
+          {/* Auto-Rotating Background Slideshow */}
+          {HERO_BACKDROPS.map((slide, idx) => (
+            <img
+              key={slide.label}
+              src={slide.src}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 pointer-events-none ${
+                heroSlideIdx === idx ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+          {/* Measured Contrast Scrim for WCAG AA Readability */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/40 to-slate-950/30"
+          />
+
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-2xl">
+            <div className="max-w-2xl drop-shadow-sm">
               <div className="text-xs font-medium text-amber-300 mb-2">
                 Perpustakaan Digital Terintegrasi
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white text-balance">
                 Katalog Koleksi & Peminjaman Buku Online
               </h1>
-              <p className="mt-2.5 text-sm text-indigo-100/90 leading-relaxed">
+              <p className="mt-2.5 text-sm text-white/95 leading-relaxed">
                 Telusuri ketersediaan buku di Farris Library secara real-time, filter koleksi yang
                 siap dipinjam, dan temukan edisi terbaru dengan lokasi rak fisik yang akurat.
               </p>
+
+              {/* Subtle Interactive Slide Switcher */}
+              <div className="mt-4 flex items-center gap-2" aria-label="Pilih latar belakang header">
+                {HERO_BACKDROPS.map((slide, idx) => (
+                  <button
+                    key={slide.label}
+                    type="button"
+                    onClick={() => setHeroSlideIdx(idx)}
+                    aria-label={`Tampilkan latar ${slide.label}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      heroSlideIdx === idx
+                        ? 'w-7 bg-amber-400'
+                        : 'w-2.5 bg-white/40 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3 shrink-0">
-              <div className="bg-white/10 border border-white/15 rounded-lg px-4 py-3">
+              <div className="bg-slate-950/55 backdrop-blur-sm border border-white/20 rounded-lg px-4 py-3">
                 <div className="text-[11px] text-indigo-200">Total Koleksi</div>
                 <div className="text-lg sm:text-xl font-bold font-mono tabular-nums mt-0.5">
                   {books.length} judul
                 </div>
               </div>
-              <div className="bg-white/10 border border-white/15 rounded-lg px-4 py-3">
+              <div className="bg-slate-950/55 backdrop-blur-sm border border-white/20 rounded-lg px-4 py-3">
                 <div className="text-[11px] text-emerald-200">Siap Dipinjam</div>
                 <div className="text-lg sm:text-xl font-bold font-mono text-emerald-300 tabular-nums mt-0.5">
                   {totalAvailableCopies} eks
                 </div>
               </div>
-              <div className="bg-white/10 border border-white/15 rounded-lg px-4 py-3">
+              <div className="bg-slate-950/55 backdrop-blur-sm border border-white/20 rounded-lg px-4 py-3">
                 <div className="text-[11px] text-amber-200">Rilis Terbaru</div>
                 <div className="text-lg sm:text-xl font-bold font-mono text-amber-300 tabular-nums mt-0.5">
                   {newestBooks.length} edisi
