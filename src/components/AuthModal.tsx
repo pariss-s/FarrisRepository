@@ -111,16 +111,16 @@ export function AuthModal({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-          <h2 id="auth-modal-title" className="text-base font-semibold text-slate-900">
+      <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white">
+          <h2 id="auth-modal-title" className="text-base font-semibold">
             Akses Portal Farris Library
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog masuk"
-            className="p-1.5 text-slate-500 hover:text-slate-900 rounded-md hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 text-indigo-200 hover:text-white rounded-md hover:bg-white/10 cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -135,9 +135,9 @@ export function AuthModal({
                 setRoleTab('member');
                 setErrorMsg(null);
               }}
-              className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 roleTab === 'member'
-                  ? 'bg-white text-slate-900 shadow-sm'
+                  ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -150,9 +150,9 @@ export function AuthModal({
                 setRoleTab('admin');
                 setErrorMsg(null);
               }}
-              className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 roleTab === 'admin'
-                  ? 'bg-white text-slate-900 shadow-sm'
+                  ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -169,9 +169,9 @@ export function AuthModal({
                   setMemberMode('login');
                   setErrorMsg(null);
                 }}
-                className={`pb-2.5 font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`pb-2.5 font-semibold border-b-2 transition-colors cursor-pointer ${
                   memberMode === 'login'
-                    ? 'border-blue-700 text-blue-700'
+                    ? 'border-indigo-600 text-indigo-700'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -183,9 +183,9 @@ export function AuthModal({
                   setMemberMode('register');
                   setErrorMsg(null);
                 }}
-                className={`pb-2.5 font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`pb-2.5 font-semibold border-b-2 transition-colors cursor-pointer ${
                   memberMode === 'register'
-                    ? 'border-blue-700 text-blue-700'
+                    ? 'border-indigo-600 text-indigo-700'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -223,7 +223,7 @@ export function AuthModal({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Adi Pratama"
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700"
+                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                 />
               </div>
             )}
@@ -238,7 +238,7 @@ export function AuthModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@domain.id"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               />
             </div>
 
@@ -255,7 +255,7 @@ export function AuthModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               />
             </div>
 
@@ -269,7 +269,7 @@ export function AuthModal({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-50 rounded-md transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 disabled:opacity-50 rounded-lg shadow-sm transition-all cursor-pointer"
             >
               {loading
                 ? 'Memproses...'

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LogOut, X } from 'lucide-react';
+import { Clock, Globe, Instagram, LogOut, Mail, MapPin, Phone, Share2, X, Youtube } from 'lucide-react';
 import { apiRequest, setAuthToken, useLibraryWebSocket, type WsMessage } from './lib/api';
+import farrisLogoUrl from './assets/images/farris_library_logo_1797528393008.jpg';
 import type {
   ActivityEvent,
   AuthStatus,
@@ -69,6 +70,7 @@ export default function App() {
   const [authModalTab, setAuthModalTab] = useState<'member' | 'admin'>('member');
   const [borrowRequestBook, setBorrowRequestBook] = useState<Book | null>(null);
   const [liveToast, setLiveToast] = useState<string | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   // Barcode scanner state
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -319,15 +321,15 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F4F6FA] text-slate-900">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
             onClick={() => setActiveView('catalog')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-lg font-bold tracking-tight text-slate-900 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Farris Library
           </button>
@@ -340,9 +342,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('catalog')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'catalog'
-                  ? 'border-blue-700 text-slate-900'
+                  ? 'border-indigo-600 text-indigo-700 font-semibold'
                   : 'border-transparent hover:text-slate-900'
               }`}
             >
@@ -351,9 +353,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('dashboard')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'dashboard'
-                  ? 'border-blue-700 text-slate-900'
+                  ? 'border-indigo-600 text-indigo-700 font-semibold'
                   : 'border-transparent hover:text-slate-900'
               }`}
             >
@@ -362,9 +364,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('collection')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'collection'
-                  ? 'border-blue-700 text-slate-900'
+                  ? 'border-indigo-600 text-indigo-700 font-semibold'
                   : 'border-transparent hover:text-slate-900'
               }`}
             >
@@ -373,9 +375,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('reports')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'reports'
-                  ? 'border-blue-700 text-slate-900'
+                  ? 'border-indigo-600 text-indigo-700 font-semibold'
                   : 'border-transparent hover:text-slate-900'
               }`}
             >
@@ -389,18 +391,18 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span className="max-w-[140px] truncate">
                   {user.name} ({user.role === 'admin' ? 'Admin' : 'Member'})
                 </span>
-                <LogOut className="w-3.5 h-3.5 text-slate-500" />
+                <LogOut className="w-3.5 h-3.5 text-indigo-600" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => openAuth('member')}
-                className="px-4 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 shadow-xs rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Masuk Portal
               </button>
@@ -423,7 +425,7 @@ export default function App() {
               type="button"
               onClick={() => setActiveView(key)}
               className={`whitespace-nowrap shrink-0 py-1 ${
-                activeView === key ? 'text-blue-700 font-semibold' : 'text-slate-600'
+                activeView === key ? 'text-indigo-700 font-semibold' : 'text-slate-600'
               }`}
             >
               {label}
@@ -532,13 +534,149 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-12">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Farris Library — Sistem Perpustakaan Digital & Sirkulasi Terintegrasi</span>
-          <span className="tabular-nums">
-            {analytics.totalTitles} judul · {analytics.totalCopies} eksemplar terdaftar
-          </span>
+      {/* Branded Library Footer */}
+      <footer className="mt-14 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 text-slate-200 border-t border-indigo-900/50">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+            {/* Brand & Custom Logo */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-xl overflow-hidden border border-amber-300/30 bg-[#121D3B] shrink-0 shadow-md flex items-center justify-center">
+                  {!logoFailed ? (
+                    <img
+                      src={farrisLogoUrl}
+                      alt="Logo resmi Farris Library"
+                      referrerPolicy="no-referrer"
+                      onError={() => setLogoFailed(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <svg
+                      viewBox="0 0 64 64"
+                      aria-label="Logo Farris Library"
+                      className="w-11 h-11"
+                      fill="none"
+                    >
+                      <path
+                        d="M14 48V28C14 18.059 22.059 10 32 10C41.941 10 50 18.059 50 28V48"
+                        stroke="#FFFFFF"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M18 46L32 50L46 46V27L32 31L18 27V46Z"
+                        stroke="#FFFFFF"
+                        strokeWidth="2.8"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M29 14H35V35L32 32.5L29 35V14Z"
+                        fill="#FBBF24"
+                      />
+                    </svg>
+                  )}
+                </div>
+                <div>
+                  <div className="font-display text-lg font-bold tracking-tight text-white">
+                    Farris Library
+                  </div>
+                  <div className="text-xs text-amber-300 font-medium mt-0.5">
+                    Perpustakaan Digital & Ruang Baca Terpadu
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-indigo-100/80 leading-relaxed max-w-md">
+                Menghadirkan akses koleksi cetak dan digital yang terkurasi, sirkulasi peminjaman
+                real-time, serta ruang literasi yang nyaman bagi pelajar, peneliti, dan masyarakat
+                umum.
+              </p>
+            </div>
+
+            {/* Alamat & Jam Layanan Perpustakaan */}
+            <div className="lg:col-span-4 space-y-3">
+              <h3 className="text-sm font-semibold text-white">Alamat & Jam Layanan</h3>
+              <ul className="space-y-2.5 text-xs text-indigo-100/85">
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>
+                    Jl. Pendidikan Raya No. 48, Menteng, Jakarta Pusat 10310, Indonesia
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Clock className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>Senin – Sabtu · 08.00 – 20.00 WIB</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Phone className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span className="font-mono tabular-nums">(021) 5082-4190</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Mail className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <a
+                    href="mailto:layanan@farrislibrary.id"
+                    className="hover:text-white underline decoration-white/25 underline-offset-4 transition-colors"
+                  >
+                    layanan@farrislibrary.id
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Sosial Media Perpustakaan */}
+            <div className="lg:col-span-3 space-y-3">
+              <h3 className="text-sm font-semibold text-white">Sosial Media</h3>
+              <p className="text-xs text-indigo-100/75 leading-relaxed">
+                Ikuti pembaruan koleksi terbaru, agenda bedah buku, dan informasi layanan anggota.
+              </p>
+              <div className="flex flex-col gap-2 text-xs">
+                <a
+                  href="https://instagram.com/farris.library"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-indigo-100 hover:text-amber-300 transition-colors whitespace-nowrap w-fit"
+                >
+                  <Instagram className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Instagram · @farris.library</span>
+                </a>
+                <a
+                  href="https://x.com/farrislibrary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-indigo-100 hover:text-amber-300 transition-colors whitespace-nowrap w-fit"
+                >
+                  <Share2 className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>X (Twitter) · @farrislibrary</span>
+                </a>
+                <a
+                  href="https://youtube.com/@farrislibrary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-indigo-100 hover:text-amber-300 transition-colors whitespace-nowrap w-fit"
+                >
+                  <Youtube className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>YouTube · Farris Library</span>
+                </a>
+                <a
+                  href="https://farrislibrary.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-indigo-100 hover:text-amber-300 transition-colors whitespace-nowrap w-fit"
+                >
+                  <Globe className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Portal · farrislibrary.id</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-indigo-200/75">
+            <span>
+              © {new Date().getFullYear()} Farris Library. Seluruh hak cipta dilindungi.
+            </span>
+            <span className="tabular-nums font-mono">
+              {analytics.totalTitles} judul · {analytics.totalCopies} eksemplar terdaftar
+            </span>
+          </div>
         </div>
       </footer>
 

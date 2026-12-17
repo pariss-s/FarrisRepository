@@ -59,8 +59,10 @@ export function AdminCollectionSection({
 
   if (!user || user.role !== 'admin') {
     return (
-      <section className="bg-white border border-slate-200 rounded-lg p-10 text-center space-y-4">
-        <BookOpen className="w-8 h-8 text-slate-400 mx-auto" />
+      <section className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-4 shadow-sm">
+        <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+          <BookOpen className="w-6 h-6" />
+        </div>
         <h2 className="text-lg font-semibold text-slate-900">
           Manajemen Koleksi & Verifikasi Barcode (Khusus Admin)
         </h2>
@@ -71,7 +73,7 @@ export function AdminCollectionSection({
         <button
           type="button"
           onClick={() => onOpenAuth('admin')}
-          className="px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md cursor-pointer"
+          className="px-5 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 rounded-lg shadow-sm cursor-pointer transition-all"
         >
           Masuk sebagai Administrator
         </button>
@@ -157,7 +159,7 @@ export function AdminCollectionSection({
 
   return (
     <section className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900">
             Manajemen Koleksi, Barcode & Anggota
@@ -174,7 +176,7 @@ export function AdminCollectionSection({
               onClick={() => setSubTab('inventory')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 subTab === 'inventory'
-                  ? 'bg-white text-slate-900 shadow-sm'
+                  ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -185,7 +187,7 @@ export function AdminCollectionSection({
               onClick={() => setSubTab('members')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                 subTab === 'members'
-                  ? 'bg-white text-slate-900 shadow-sm'
+                  ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -196,7 +198,7 @@ export function AdminCollectionSection({
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Tambah Buku
@@ -266,7 +268,7 @@ export function AdminCollectionSection({
                         <button
                           type="button"
                           onClick={() => setLabelBook(book)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-slate-700 hover:text-blue-700 hover:bg-slate-100 rounded cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-indigo-700 hover:text-indigo-800 hover:bg-indigo-50 rounded cursor-pointer"
                         >
                           <ScanBarcode className="w-3.5 h-3.5" />
                           Label
@@ -360,7 +362,7 @@ export function AdminCollectionSection({
                 <button
                   type="button"
                   onClick={() => onVerifyReturnBarcode(loan)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md cursor-pointer shrink-0 transition-colors"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Verifikasi
@@ -551,7 +553,7 @@ export function AdminCollectionSection({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 rounded-lg cursor-pointer shadow-sm"
                 >
                   {saving ? 'Menyimpan...' : 'Simpan Koleksi'}
                 </button>
@@ -683,7 +685,7 @@ function EditStockModal({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded cursor-pointer"
+              className="px-4 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 rounded-md cursor-pointer"
             >
               {saving ? 'Menyimpan...' : 'Simpan'}
             </button>

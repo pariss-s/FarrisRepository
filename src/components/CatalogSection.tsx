@@ -1,29 +1,91 @@
 import { useMemo, useState } from 'react';
 import {
   BookOpen,
-  ScanBarcode,
   Search,
   X,
   CheckCircle2,
   AlertCircle,
   SlidersHorizontal,
   Sparkles,
+  MapPin,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import type { Book, Loan, PublicUser } from '../types';
-import { BarcodeDisplay } from './BarcodeDisplay';
 
 interface CatalogSectionProps {
   books: Book[];
   user: PublicUser | null;
-  onOpenScanner: () => void;
+  onOpenScanner?: () => void;
   onOpenAuth: (tab?: 'member' | 'admin') => void;
   onBorrowed: (loan: Loan, updatedBook: Book) => void;
   borrowRequestBook: Book | null;
   onClearBorrowRequest: () => void;
 }
 
+function getConventionalShelfGuide(book: Book) {
+  const match = book.shelfLocation.match(/Rak\s*([A-Za-z])(?:-(\d+))?/i);
+  const wingCode = match?.[1]?.toUpperCase() || 'A';
+  const shelfNumber = match?.[2] || '01';
+
+  switch (wingCode) {
+    case 'A':
+      return {
+        floor: 'Lantai 1',
+        zone: 'Sayap Utara · Sains, Matematika & Informatika',
+        aisle: `Lorong Rak A (No. ${shelfNumber})`,
+        directions: `Dari meja sirkulasi utama Lantai 1, berjalan lurus ke sayap utara di sisi kiri dan cari papan penanda ${book.shelfLocation}.`,
+      };
+    case 'B':
+      return {
+        floor: 'Lantai 1',
+        zone: 'Sayap Timur · Arsitektur, Desain & Seni',
+        aisle: `Lorong Rak B (No. ${shelfNumber})`,
+        directions: `Dari lobi utama Lantai 1, belok kanan menuju ruang baca sayap timur dan ikuti jajaran ${book.shelfLocation}.`,
+      };
+    case 'C':
+      return {
+        floor: 'Lantai 2',
+        zone: 'Sayap Barat · Ekologi & Ilmu Alam',
+        aisle: `Lorong Rak C (No. ${shelfNumber})`,
+        directions: `Naik ke Lantai 2 melalui tangga utama, lalu belok kiri ke ruang baca sayap barat menuju ${book.shelfLocation}.`,
+      };
+    case 'D':
+      return {
+        floor: 'Lantai 2',
+        zone: 'Sayap Selatan · Sejarah, Humaniora & Referensi',
+        aisle: `Lorong Rak D (No. ${shelfNumber})`,
+        directions: `Naik ke Lantai 2 dan menuju ruang koleksi referensi sayap selatan pada jajaran ${book.shelfLocation}.`,
+      };
+    default:
+      return {
+        floor: 'Lantai 1',
+        zone: 'Ruang Koleksi Umum',
+        aisle: book.shelfLocation,
+        directions: `Ikuti papan penunjuk rak di ruang koleksi umum menuju ${book.shelfLocation}.`,
+      };
+  }
+}
+
 type SortOption = 'newest' | 'year' | 'title' | 'available';
+
+function getCategoryCoverGradient(category: string): string {
+  switch (category) {
+    case 'Informatika':
+      return 'from-indigo-900 via-blue-950 to-slate-950';
+    case 'Arsitektur':
+      return 'from-stone-800 via-amber-950 to-stone-950';
+    case 'Sains & Matematika':
+      return 'from-slate-900 via-cyan-950 to-slate-950';
+    case 'Ekologi & Alam':
+      return 'from-emerald-900 via-teal-950 to-slate-950';
+    case 'Desain & Seni':
+      return 'from-rose-900 via-fuchsia-950 to-slate-950';
+    case 'Sejarah & Humaniora':
+      return 'from-amber-900 via-stone-900 to-neutral-950';
+    default:
+      return 'from-slate-800 via-indigo-950 to-slate-950';
+  }
+}
 
 function BookCover({ book }: { book: Book }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -35,26 +97,30 @@ function BookCover({ book }: { book: Book }) {
         alt={`Sampul buku ${book.title}`}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
     );
   }
 
+  const coverGradient = getCategoryCoverGradient(book.category);
+
   return (
-    <div className="w-full h-full bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-5 flex flex-col justify-between text-white">
-      <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
+    <div
+      className={`w-full h-full bg-gradient-to-br ${coverGradient} p-5 flex flex-col justify-between text-white relative overflow-hidden`}
+    >
+      <div className="flex items-center justify-between text-[11px] font-mono text-amber-200/90">
         <span>{book.shelfLocation}</span>
         <span>{book.year}</span>
       </div>
       <div>
-        <div className="text-[11px] text-slate-400 mb-1.5">{book.category}</div>
+        <div className="text-[11px] text-white/70 mb-1.5">{book.category}</div>
         <h4 className="font-display text-sm font-semibold leading-snug line-clamp-3">
           {book.title}
         </h4>
       </div>
-      <div className="pt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-slate-300">
+      <div className="pt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-white/80">
         <span className="truncate pr-2">{book.author}</span>
-        <BookOpen className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+        <BookOpen className="w-3.5 h-3.5 shrink-0 text-amber-200/80" />
       </div>
     </div>
   );
@@ -76,7 +142,7 @@ export function CatalogSection({
 
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [detailBook, setDetailBook] = useState<Book | null>(null);
-  const [barcodeBook, setBarcodeBook] = useState<Book | null>(null);
+  const [shelfLocationBook, setShelfLocationBook] = useState<Book | null>(null);
 
   // Borrow form state
   const [durationDays, setDurationDays] = useState(7);
@@ -199,34 +265,55 @@ export function CatalogSection({
   const isSearchingOrFiltering =
     search.trim().length > 0 || activeCategory !== 'Semua' || availableOnly;
 
+  const totalAvailableCopies = useMemo(
+    () => books.reduce((sum, b) => sum + b.availableCopies, 0),
+    [books]
+  );
+
   return (
     <section className="space-y-8">
-      {/* Editorial Intro + Search & Availability Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-lg p-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-              Katalog Koleksi & Peminjaman Buku Online
-            </h1>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Telusuri ketersediaan buku di Farris Library secara real-time, filter koleksi yang
-              siap dipinjam, temukan edisi terbaru, dan verifikasi kode barcode EAN-13/Code128.
-            </p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenScanner}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <ScanBarcode className="w-4 h-4" />
-              Pindai Barcode
-            </button>
+      {/* Editorial Hero Banner + Elevated Search & Filter Dock */}
+      <div className="space-y-4">
+        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-6 sm:p-8 shadow-sm">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <div className="text-xs font-medium text-amber-300 mb-2">
+                Perpustakaan Digital Terintegrasi
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white text-balance">
+                Katalog Koleksi & Peminjaman Buku Online
+              </h1>
+              <p className="mt-2.5 text-sm text-indigo-100/90 leading-relaxed">
+                Telusuri ketersediaan buku di Farris Library secara real-time, filter koleksi yang
+                siap dipinjam, dan temukan edisi terbaru dengan lokasi rak fisik yang akurat.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 shrink-0">
+              <div className="bg-white/10 border border-white/15 rounded-lg px-4 py-3">
+                <div className="text-[11px] text-indigo-200">Total Koleksi</div>
+                <div className="text-lg sm:text-xl font-bold font-mono tabular-nums mt-0.5">
+                  {books.length} judul
+                </div>
+              </div>
+              <div className="bg-white/10 border border-white/15 rounded-lg px-4 py-3">
+                <div className="text-[11px] text-emerald-200">Siap Dipinjam</div>
+                <div className="text-lg sm:text-xl font-bold font-mono text-emerald-300 tabular-nums mt-0.5">
+                  {totalAvailableCopies} eks
+                </div>
+              </div>
+              <div className="bg-white/10 border border-white/15 rounded-lg px-4 py-3">
+                <div className="text-[11px] text-amber-200">Rilis Terbaru</div>
+                <div className="text-lg sm:text-xl font-bold font-mono text-amber-300 tabular-nums mt-0.5">
+                  {newestBooks.length} edisi
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Search + Availability Toggle + Sort */}
-        <div className="mt-6 pt-5 border-t border-slate-200 space-y-4">
+        {/* Search + Availability Toggle + Sort Dock */}
+        <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-xl">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -234,8 +321,8 @@ export function CatalogSection({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari judul, penulis, kategori, penerbit, rak, ISBN, atau barcode..."
-                className="w-full pl-9 pr-9 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700"
+                placeholder="Cari judul, penulis, kategori, penerbit, rak, atau ISBN..."
+                className="w-full pl-9 pr-9 py-2 text-sm bg-slate-50/70 border border-slate-300 rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600 transition-colors"
               />
               {search && (
                 <button
@@ -253,18 +340,18 @@ export function CatalogSection({
               <button
                 type="button"
                 onClick={() => setAvailableOnly((prev) => !prev)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   availableOnly
-                    ? 'bg-emerald-700 text-white border-emerald-700'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Hanya yang Tersedia ({availableTitleCount})
               </button>
 
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-300 rounded-md">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <div className="inline-flex items-center gap-2 px-3 py-2 bg-white border border-slate-300 rounded-lg hover:border-indigo-300 transition-colors">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                 <select
                   aria-label="Urutkan koleksi"
                   value={sortBy}
@@ -280,16 +367,16 @@ export function CatalogSection({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100/90 rounded-lg overflow-x-auto max-w-full">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                 }`}
               >
                 {cat}
@@ -304,8 +391,8 @@ export function CatalogSection({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                 <span>Koleksi Terbaru</span>
               </div>
               <h2 className="text-lg font-bold text-slate-900 mt-0.5">
@@ -323,24 +410,24 @@ export function CatalogSection({
               return (
                 <article
                   key={`newest-${book.id}`}
-                  className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-4 hover:border-slate-300 transition-colors"
+                  className="group bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-indigo-300 hover:shadow-md transition-all duration-200"
                 >
                   <div className="flex items-start gap-3.5">
                     <button
                       type="button"
                       onClick={() => setDetailBook(book)}
-                      className="w-16 aspect-[3/4] rounded overflow-hidden border border-slate-200 shrink-0 cursor-pointer"
+                      className="w-16 aspect-[3/4] rounded-md overflow-hidden border border-slate-200 shrink-0 cursor-pointer"
                     >
                       <BookCover book={book} />
                     </button>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] font-medium text-indigo-700 truncate">
                         Terbit {book.year} · {book.category}
                       </div>
                       <button
                         type="button"
                         onClick={() => setDetailBook(book)}
-                        className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700 leading-snug line-clamp-2 cursor-pointer"
+                        className="text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 leading-snug line-clamp-2 cursor-pointer transition-colors"
                       >
                         {book.title}
                       </button>
@@ -348,9 +435,9 @@ export function CatalogSection({
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
                     <span
-                      className={`text-xs font-medium tabular-nums ${
+                      className={`text-xs font-medium tabular-nums truncate ${
                         isAvailable ? 'text-emerald-700' : 'text-red-700'
                       }`}
                     >
@@ -358,14 +445,23 @@ export function CatalogSection({
                         ? `Tersedia (${book.availableCopies}/${book.totalCopies})`
                         : 'Dipinjam Semua'}
                     </span>
-                    <button
-                      type="button"
-                      disabled={!isAvailable}
-                      onClick={() => openBorrowModal(book, false)}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-500 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      Pinjam
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setDetailBook(book)}
+                        className="px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Deskripsi
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!isAvailable}
+                        onClick={() => openBorrowModal(book, false)}
+                        className="px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-500 rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Pinjam
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -421,72 +517,72 @@ export function CatalogSection({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {filteredBooks.map((book) => {
             const isAvailable = book.availableCopies > 0;
             return (
               <article
                 key={book.id}
-                className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col justify-between transition-colors hover:border-slate-300"
+                className="group bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-indigo-300 hover:shadow-md transition-all duration-200"
               >
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setDetailBook(book)}
-                    className="aspect-[3/4] w-full bg-slate-100 overflow-hidden border-b border-slate-200 block cursor-pointer"
-                  >
-                    <BookCover book={book} />
-                  </button>
-                  <div className="p-4 space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
-                      <span>{book.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{book.shelfLocation}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{book.year}</span>
-                    </div>
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3.5">
                     <button
                       type="button"
                       onClick={() => setDetailBook(book)}
-                      className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700 leading-snug line-clamp-2 cursor-pointer"
+                      className="w-16 aspect-[3/4] rounded-md overflow-hidden border border-slate-200 shrink-0 cursor-pointer"
                     >
-                      {book.title}
+                      <BookCover book={book} />
                     </button>
-                    <p className="text-xs text-slate-600 truncate">{book.author}</p>
-                    <div className="pt-1 flex items-center justify-between text-xs">
-                      <span
-                        className={`font-medium tabular-nums ${
-                          isAvailable ? 'text-emerald-700' : 'text-red-700'
-                        }`}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="text-[11px] font-medium text-indigo-700 truncate">
+                        {book.category} · {book.shelfLocation} · {book.year}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDetailBook(book)}
+                        className="text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 leading-snug line-clamp-2 cursor-pointer transition-colors"
                       >
-                        {isAvailable
-                          ? `Tersedia (${book.availableCopies}/${book.totalCopies})`
-                          : `Dipinjam Semua (0/${book.totalCopies})`}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500">
-                        {book.barcode}
-                      </span>
+                        {book.title}
+                      </button>
+                      <div className="text-xs text-slate-600 truncate">{book.author}</div>
                     </div>
                   </div>
+
+                  {book.description && (
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                      {book.description}
+                    </p>
+                  )}
                 </div>
 
-                <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setBarcodeBook(book)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                  <span
+                    className={`text-xs font-medium tabular-nums truncate ${
+                      isAvailable ? 'text-emerald-700' : 'text-red-700'
+                    }`}
                   >
-                    <ScanBarcode className="w-3.5 h-3.5" />
-                    Barcode
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!isAvailable}
-                    onClick={() => openBorrowModal(book, false)}
-                    className="px-3.5 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {isAvailable ? 'Pinjam Buku' : 'Stok Habis'}
-                  </button>
+                    {isAvailable
+                      ? `Tersedia (${book.availableCopies}/${book.totalCopies})`
+                      : 'Dipinjam Semua'}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDetailBook(book)}
+                      className="px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Deskripsi
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!isAvailable}
+                      onClick={() => openBorrowModal(book, false)}
+                      className="px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-500 rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {isAvailable ? 'Pinjam' : 'Habis'}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
@@ -557,12 +653,12 @@ export function CatalogSection({
                   onClick={() => {
                     const target = detailBook;
                     setDetailBook(null);
-                    setBarcodeBook(target);
+                    setShelfLocationBook(target);
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md cursor-pointer"
                 >
-                  <ScanBarcode className="w-3.5 h-3.5" />
-                  Lihat Barcode
+                  <MapPin className="w-3.5 h-3.5" />
+                  Letak Buku ({detailBook.shelfLocation})
                 </button>
                 <button
                   type="button"
@@ -582,42 +678,102 @@ export function CatalogSection({
         </div>
       )}
 
-      {/* Barcode Label Inspection Modal */}
-      {barcodeBook && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-              <h3 className="text-sm font-semibold text-slate-900">Label Barcode Koleksi</h3>
-              <button
-                type="button"
-                onClick={() => setBarcodeBook(null)}
-                className="p-1 text-slate-500 hover:text-slate-900 rounded cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <div className="text-sm font-semibold text-slate-900">{barcodeBook.title}</div>
-                <div className="text-xs text-slate-500 mt-0.5">
-                  {barcodeBook.author} · {barcodeBook.shelfLocation}
+      {/* Conventional Library Shelf Location Modal */}
+      {shelfLocationBook && (() => {
+        const guide = getConventionalShelfGuide(shelfLocationBook);
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-blue-700" />
+                  <h3 className="text-base font-semibold text-slate-900">
+                    Letak Buku di Perpustakaan Konvensional
+                  </h3>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShelfLocationBook(null)}
+                  className="p-1 text-slate-500 hover:text-slate-900 rounded cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <div className="flex justify-center py-2">
-                <BarcodeDisplay
-                  value={barcodeBook.barcode}
-                  label={`ISBN ${barcodeBook.isbn}`}
-                  allowDownload
-                />
+
+              <div className="p-6 space-y-4">
+                <div>
+                  <div className="text-sm font-semibold text-slate-900">
+                    {shelfLocationBook.title}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-0.5">
+                    {shelfLocationBook.author} · {shelfLocationBook.category}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-md text-xs">
+                  <div>
+                    <div className="text-slate-500">Kode Rak</div>
+                    <div className="font-mono font-semibold text-slate-900 mt-0.5">
+                      {shelfLocationBook.shelfLocation}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500">Lantai</div>
+                    <div className="font-semibold text-slate-900 mt-0.5">{guide.floor}</div>
+                  </div>
+                  <div className="col-span-2">
+                    <div className="text-slate-500">Zona / Sayap Ruangan</div>
+                    <div className="font-medium text-slate-900 mt-0.5">{guide.zone}</div>
+                  </div>
+                  <div className="col-span-2">
+                    <div className="text-slate-500">Posisi Lorong & Nomor Panggil</div>
+                    <div className="font-mono text-slate-800 mt-0.5">
+                      {guide.aisle} · ISBN {shelfLocationBook.isbn}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-xs text-slate-600 leading-relaxed">
+                  <span className="font-semibold text-slate-900">Petunjuk Arah: </span>
+                  {guide.directions}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = shelfLocationBook;
+                      setShelfLocationBook(null);
+                      setDetailBook(target);
+                    }}
+                    className="px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md cursor-pointer"
+                  >
+                    Kembali ke Deskripsi
+                  </button>
+                  <button
+                    type="button"
+                    disabled={shelfLocationBook.availableCopies <= 0}
+                    onClick={() => {
+                      const target = shelfLocationBook;
+                      setShelfLocationBook(null);
+                      openBorrowModal(target, false);
+                    }}
+                    className="px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-500 rounded-md cursor-pointer"
+                  >
+                    {shelfLocationBook.availableCopies > 0 ? 'Pinjam Buku Ini' : 'Stok Habis'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
+
+
 
       {/* Online Borrow Confirmation Modal */}
       {activeModalBook && (
