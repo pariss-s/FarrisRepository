@@ -119,6 +119,8 @@ export interface DashboardAnalytics {
   returnedLoans: number;
   totalEmailsSent: number;
   totalMembers: number;
+  totalVisitors: number;
+  todayVisitors: number;
   dailyTrend: Array<{ label: string; borrowed: number; returned: number }>;
   categoryStats: Array<{ category: string; titles: number; activeLoans: number }>;
 }

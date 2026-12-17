@@ -457,58 +457,63 @@ export function CatalogSection({
         </div>
       </div>
 
-      {/* Koleksi Terbaru Showcase (Visible when browsing full catalog) */}
+      {/* Koleksi Terbaru Showcase (Warm Amber Spotlight Band with Poster-Top Cards) */}
       {!isSearchingOrFiltering && newestBooks.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Koleksi Terbaru</span>
+        <div className="bg-amber-50/70 rounded-2xl p-5 sm:p-7 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-amber-500 text-white shadow-xs flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5" />
               </div>
-              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
-                Rilis & Pengadaan Terbaru di Farris Library
-              </h2>
+              <div>
+                <div className="text-xs font-semibold text-amber-800">
+                  Koleksi Terbaru · Pengadaan {new Date().getFullYear()}
+                </div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Rilis &amp; Pengadaan Terbaru di Farris Library
+                </h2>
+              </div>
             </div>
-            <span className="text-xs text-slate-500 tabular-nums">
-              Menampilkan {newestBooks.length} koleksi paling baru ditambahkan
+            <span className="text-xs font-medium text-amber-900/80 tabular-nums">
+              {newestBooks.length} edisi terbaru masuk katalog
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {newestBooks.map((book) => {
               const isAvailable = book.availableCopies > 0;
               const isFav = favoriteIds.includes(book.id);
               return (
                 <article
                   key={`newest-${book.id}`}
-                  className="group bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-indigo-300 hover:shadow-md transition-all duration-200"
+                  className="group bg-white border border-amber-200/80 rounded-xl overflow-hidden flex flex-col justify-between hover:border-amber-400 hover:shadow-md transition-all duration-200"
                 >
-                  <div className="flex items-start gap-3.5">
-                    <button
-                      type="button"
-                      onClick={() => setDetailBook(book)}
-                      className="w-16 aspect-[3/4] rounded-md overflow-hidden border border-slate-200 shrink-0 cursor-pointer"
-                    >
-                      <BookCover book={book} />
-                    </button>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-medium text-indigo-700 truncate">
-                          Terbit {book.year} · {book.category}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleFavorite(book.id)}
-                          aria-label={isFav ? `Hapus ${book.title} dari favorit` : `Tambahkan ${book.title} ke favorit`}
-                          className={`p-1 rounded-md transition-colors shrink-0 cursor-pointer ${
-                            isFav
-                              ? 'text-rose-600 bg-rose-50 hover:bg-rose-100'
-                              : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
-                          }`}
-                        >
-                          <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-600' : ''}`} />
-                        </button>
+                  <div>
+                    <div className="relative h-44 w-full bg-slate-100 overflow-hidden border-b border-amber-100">
+                      <button
+                        type="button"
+                        onClick={() => setDetailBook(book)}
+                        className="w-full h-full block cursor-pointer"
+                      >
+                        <BookCover book={book} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(book.id)}
+                        aria-label={isFav ? `Hapus ${book.title} dari favorit` : `Tambahkan ${book.title} ke favorit`}
+                        className={`absolute top-2.5 right-2.5 p-1.5 rounded-lg shadow-xs backdrop-blur-sm transition-colors cursor-pointer ${
+                          isFav
+                            ? 'bg-rose-600 text-white hover:bg-rose-700'
+                            : 'bg-white/90 text-slate-600 hover:text-rose-600 hover:bg-white'
+                        }`}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-white' : ''}`} />
+                      </button>
+                    </div>
+
+                    <div className="p-4 space-y-1.5">
+                      <div className="text-[11px] font-semibold text-amber-800 truncate">
+                        Rilis {book.year} · {book.category}
                       </div>
                       <button
                         type="button"
@@ -519,6 +524,203 @@ export function CatalogSection({
                       </button>
                       <div className="text-xs text-slate-600 truncate">{book.author}</div>
                     </div>
+                  </div>
+
+                  <div className="px-4 py-3 border-t border-amber-100/80 bg-amber-50/30 flex items-center justify-between gap-2">
+                    <span
+                      className={`text-xs font-medium tabular-nums truncate ${
+                        isAvailable ? 'text-emerald-700' : 'text-red-700'
+                      }`}
+                    >
+                      {isAvailable
+                        ? `Tersedia (${book.availableCopies}/${book.totalCopies})`
+                        : 'Dipinjam Semua'}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setDetailBook(book)}
+                        className="px-2.5 py-1.5 text-xs font-medium text-amber-900 hover:text-amber-950 bg-amber-100/80 hover:bg-amber-200/80 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Deskripsi
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!isAvailable}
+                        onClick={() => openBorrowModal(book, false)}
+                        className="px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-500 rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Pinjam
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Koleksi Favorit / Hasil Pencarian Band */}
+      <div
+        className={
+          isSearchingOrFiltering
+            ? 'space-y-5'
+            : 'bg-gradient-to-br from-rose-50/65 via-white to-indigo-50/60 rounded-2xl p-5 sm:p-7 space-y-5'
+        }
+      >
+        {/* Koleksi Favorit / Hasil Pencarian Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            {!isSearchingOrFiltering ? (
+              <div className="w-10 h-10 rounded-xl bg-rose-600 text-white shadow-xs flex items-center justify-center shrink-0">
+                <Heart className="w-5 h-5 fill-white" />
+              </div>
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white shadow-xs flex items-center justify-center shrink-0">
+                <Search className="w-5 h-5" />
+              </div>
+            )}
+            <div>
+              <div
+                className={`text-xs font-semibold ${
+                  isSearchingOrFiltering ? 'text-indigo-700' : 'text-rose-700'
+                }`}
+              >
+                {isSearchingOrFiltering
+                  ? 'Pencarian & Filter Katalog'
+                  : 'Pilihan Pembaca · Daftar Favorit Anda'}
+              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {isSearchingOrFiltering ? 'Hasil Pencarian Koleksi' : 'Koleksi Favorit'}
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 text-xs text-slate-600 tabular-nums">
+            <span className="font-medium">
+              {isSearchingOrFiltering
+                ? `Menampilkan ${displayedCatalogBooks.length} dari ${books.length} judul`
+                : `${displayedCatalogBooks.length} buku favorit tersimpan`}
+            </span>
+            {isSearchingOrFiltering && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setActiveCategory('Semua');
+                  setAvailableOnly(false);
+                }}
+                className="text-indigo-700 hover:text-indigo-800 font-semibold cursor-pointer"
+              >
+                Reset Filter
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Koleksi Favorit / Search Results Grid */}
+        {displayedCatalogBooks.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-3">
+            {isSearchingOrFiltering ? (
+              <>
+                <p className="text-sm font-medium text-slate-900">
+                  Tidak ada buku yang sesuai dengan kriteria pencarian Anda.
+                </p>
+                <p className="text-xs text-slate-500">
+                  Coba ubah kata kunci, nonaktifkan filter ketersediaan, atau pilih kategori lain.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setActiveCategory('Semua');
+                    setAvailableOnly(false);
+                  }}
+                  className="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer"
+                >
+                  Kembali ke Koleksi Favorit
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium text-slate-900">
+                  Daftar Koleksi Favorit Anda masih kosong.
+                </p>
+                <p className="text-xs text-slate-500">
+                  Klik ikon hati pada buku di Koleksi Terbaru atau gunakan pencarian untuk menambahkan favorit.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetDefaultFavorites}
+                  className="px-4 py-2 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
+                >
+                  Muat Koleksi Favorit Pilihan
+                </button>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {displayedCatalogBooks.map((book) => {
+              const isAvailable = book.availableCopies > 0;
+              const isFav = favoriteIds.includes(book.id);
+              return (
+                <article
+                  key={book.id}
+                  className={`group bg-white rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:shadow-md transition-all duration-200 ${
+                    isSearchingOrFiltering
+                      ? 'border border-slate-200/90 hover:border-indigo-300'
+                      : 'border border-rose-200/80 hover:border-rose-400'
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setDetailBook(book)}
+                        className="w-16 aspect-[3/4] rounded-md overflow-hidden border border-slate-200 shrink-0 cursor-pointer"
+                      >
+                        <BookCover book={book} />
+                      </button>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div
+                            className={`text-[11px] font-medium truncate ${
+                              isSearchingOrFiltering ? 'text-indigo-700' : 'text-rose-700'
+                            }`}
+                          >
+                            {book.category} · {book.shelfLocation} · {book.year}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleFavorite(book.id)}
+                            aria-label={isFav ? `Hapus ${book.title} dari favorit` : `Tambahkan ${book.title} ke favorit`}
+                            className={`p-1 rounded-md transition-colors shrink-0 cursor-pointer ${
+                              isFav
+                                ? 'text-rose-600 bg-rose-50 hover:bg-rose-100'
+                                : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+                            }`}
+                          >
+                            <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-600' : ''}`} />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDetailBook(book)}
+                          className="text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 leading-snug line-clamp-2 cursor-pointer transition-colors"
+                        >
+                          {book.title}
+                        </button>
+                        <div className="text-xs text-slate-600 truncate">{book.author}</div>
+                      </div>
+                    </div>
+
+                    {book.description && (
+                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                        {book.description}
+                      </p>
+                    )}
                   </div>
 
                   <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
@@ -545,7 +747,7 @@ export function CatalogSection({
                         onClick={() => openBorrowModal(book, false)}
                         className="px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-500 rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        Pinjam
+                        {isAvailable ? 'Pinjam' : 'Habis'}
                       </button>
                     </div>
                   </div>
@@ -553,173 +755,8 @@ export function CatalogSection({
               );
             })}
           </div>
-        </div>
-      )}
-
-      {/* Koleksi Favorit / Hasil Pencarian Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          {!isSearchingOrFiltering && (
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600">
-              <Heart className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
-              <span>Pilihan Pembaca</span>
-            </div>
-          )}
-          <h2 className="text-lg font-bold text-slate-900 mt-0.5">
-            {isSearchingOrFiltering ? 'Hasil Pencarian Koleksi' : 'Koleksi Favorit'}
-          </h2>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-slate-500 tabular-nums">
-          <span>
-            {isSearchingOrFiltering
-              ? `Menampilkan ${displayedCatalogBooks.length} dari ${books.length} judul`
-              : `Menampilkan ${displayedCatalogBooks.length} koleksi favorit`}
-          </span>
-          {isSearchingOrFiltering && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch('');
-                setActiveCategory('Semua');
-                setAvailableOnly(false);
-              }}
-              className="text-indigo-700 hover:text-indigo-800 font-medium cursor-pointer"
-            >
-              Reset Filter
-            </button>
-          )}
-        </div>
+        )}
       </div>
-
-      {/* Koleksi Favorit / Search Results Grid */}
-      {displayedCatalogBooks.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-3">
-          {isSearchingOrFiltering ? (
-            <>
-              <p className="text-sm font-medium text-slate-900">
-                Tidak ada buku yang sesuai dengan kriteria pencarian Anda.
-              </p>
-              <p className="text-xs text-slate-500">
-                Coba ubah kata kunci, nonaktifkan filter ketersediaan, atau pilih kategori lain.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setActiveCategory('Semua');
-                  setAvailableOnly(false);
-                }}
-                className="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer"
-              >
-                Kembali ke Koleksi Favorit
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-medium text-slate-900">
-                Daftar Koleksi Favorit Anda masih kosong.
-              </p>
-              <p className="text-xs text-slate-500">
-                Klik ikon hati pada buku di Koleksi Terbaru atau gunakan pencarian untuk menambahkan favorit.
-              </p>
-              <button
-                type="button"
-                onClick={resetDefaultFavorites}
-                className="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer"
-              >
-                Muat Koleksi Favorit Pilihan
-              </button>
-            </>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {displayedCatalogBooks.map((book) => {
-            const isAvailable = book.availableCopies > 0;
-            const isFav = favoriteIds.includes(book.id);
-            return (
-              <article
-                key={book.id}
-                className="group bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-indigo-300 hover:shadow-md transition-all duration-200"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3.5">
-                    <button
-                      type="button"
-                      onClick={() => setDetailBook(book)}
-                      className="w-16 aspect-[3/4] rounded-md overflow-hidden border border-slate-200 shrink-0 cursor-pointer"
-                    >
-                      <BookCover book={book} />
-                    </button>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-medium text-indigo-700 truncate">
-                          {book.category} · {book.shelfLocation} · {book.year}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleFavorite(book.id)}
-                          aria-label={isFav ? `Hapus ${book.title} dari favorit` : `Tambahkan ${book.title} ke favorit`}
-                          className={`p-1 rounded-md transition-colors shrink-0 cursor-pointer ${
-                            isFav
-                              ? 'text-rose-600 bg-rose-50 hover:bg-rose-100'
-                              : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
-                          }`}
-                        >
-                          <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-600' : ''}`} />
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setDetailBook(book)}
-                        className="text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 leading-snug line-clamp-2 cursor-pointer transition-colors"
-                      >
-                        {book.title}
-                      </button>
-                      <div className="text-xs text-slate-600 truncate">{book.author}</div>
-                    </div>
-                  </div>
-
-                  {book.description && (
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                      {book.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                  <span
-                    className={`text-xs font-medium tabular-nums truncate ${
-                      isAvailable ? 'text-emerald-700' : 'text-red-700'
-                    }`}
-                  >
-                    {isAvailable
-                      ? `Tersedia (${book.availableCopies}/${book.totalCopies})`
-                      : 'Dipinjam Semua'}
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setDetailBook(book)}
-                      className="px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      Deskripsi
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!isAvailable}
-                      onClick={() => openBorrowModal(book, false)}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-500 rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      {isAvailable ? 'Pinjam' : 'Habis'}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
 
       {/* Book Detail Modal */}
       {detailBook && (

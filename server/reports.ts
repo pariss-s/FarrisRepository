@@ -196,6 +196,12 @@ export function buildDashboardAnalytics() {
 
   const registeredMembers = data.users.filter((u) => u.role === 'member').length;
   const uniqueSeedBorrowers = new Set(data.loans.map((l) => l.memberCode)).size;
+  const today = new Date().toISOString().slice(0, 10);
+  const totalVisitors = typeof data.visitorCount === 'number' ? data.visitorCount : 142;
+  const todayVisitors =
+    data.visitorDate === today && typeof data.todayVisitors === 'number'
+      ? data.todayVisitors
+      : 18;
 
   return {
     totalTitles,
@@ -209,6 +215,8 @@ export function buildDashboardAnalytics() {
     returnedLoans,
     totalEmailsSent: data.emailLogs.length,
     totalMembers: Math.max(registeredMembers, uniqueSeedBorrowers),
+    totalVisitors,
+    todayVisitors,
     dailyTrend,
     categoryStats: Array.from(catMap.values()),
   };

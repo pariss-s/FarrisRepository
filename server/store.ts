@@ -442,6 +442,9 @@ function createInitialData(): LibraryStoreData {
       recipientEmail: 'admin@farrislibrary.id',
       lastGeneratedAt: null,
     },
+    visitorCount: 142,
+    todayVisitors: 18,
+    visitorDate: new Date().toISOString().slice(0, 10),
   };
 }
 
@@ -712,6 +715,23 @@ class LibraryStore {
     }
     this.save();
     return entry;
+  }
+
+  recordVisit(): { visitorCount: number; todayVisitors: number } {
+    const today = new Date().toISOString().slice(0, 10);
+    const currentTotal = typeof this.data.visitorCount === 'number' ? this.data.visitorCount : 142;
+    const currentToday =
+      this.data.visitorDate === today && typeof this.data.todayVisitors === 'number'
+        ? this.data.todayVisitors
+        : 0;
+    this.data.visitorCount = currentTotal + 1;
+    this.data.todayVisitors = currentToday + 1;
+    this.data.visitorDate = today;
+    this.save();
+    return {
+      visitorCount: this.data.visitorCount,
+      todayVisitors: this.data.todayVisitors,
+    };
   }
 }
 

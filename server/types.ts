@@ -133,4 +133,7 @@ export interface LibraryStoreData {
   emailLogs: EmailNotificationLog[];
   reports: GeneratedReport[];
   reportSchedule: ReportScheduleConfig;
+  visitorCount?: number;
+  todayVisitors?: number;
+  visitorDate?: string;
 }

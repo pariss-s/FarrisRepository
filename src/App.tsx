@@ -35,6 +35,8 @@ const EMPTY_ANALYTICS: DashboardAnalytics = {
   returnedLoans: 0,
   totalEmailsSent: 0,
   totalMembers: 0,
+  totalVisitors: 0,
+  todayVisitors: 0,
   dailyTrend: [],
   categoryStats: [],
 };
@@ -71,6 +73,7 @@ export default function App() {
   const [borrowRequestBook, setBorrowRequestBook] = useState<Book | null>(null);
   const [liveToast, setLiveToast] = useState<string | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
+  const [hoursModalOpen, setHoursModalOpen] = useState(false);
 
   // Barcode scanner state
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -143,6 +146,21 @@ export default function App() {
 
   useEffect(() => {
     void loadPublicData();
+    try {
+      const trackedKey = 'farris_visit_tracked';
+      if (!window.sessionStorage.getItem(trackedKey)) {
+        window.sessionStorage.setItem(trackedKey, '1');
+        void apiRequest<{ stats: DashboardAnalytics }>('/api/visitors/track', {
+          method: 'POST',
+        })
+          .then((res) => setAnalytics(res.stats))
+          .catch(() => {
+            // Ignore visit tracking error silently
+          });
+      }
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
   }, [loadPublicData]);
 
   useEffect(() => {
@@ -325,16 +343,48 @@ export default function App() {
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+          {/* Zone 1: Brand wordmark with matching Farris Library logo */}
           <button
             type="button"
             onClick={() => setActiveView('catalog')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Farris Library
+            <span className="w-9 h-9 rounded-lg overflow-hidden border border-amber-300/40 bg-[#121D3B] shrink-0 shadow-xs flex items-center justify-center">
+              {!logoFailed ? (
+                <img
+                  src={farrisLogoUrl}
+                  alt="Logo Farris Library"
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoFailed(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <svg
+                  viewBox="0 0 64 64"
+                  aria-hidden="true"
+                  className="w-6 h-6"
+                  fill="none"
+                >
+                  <path
+                    d="M14 48V28C14 18.059 22.059 10 32 10C41.941 10 50 18.059 50 28V48"
+                    stroke="#FFFFFF"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M18 46L32 50L46 46V27L32 31L18 27V46Z"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.8"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M29 14H35V35L32 32.5L29 35V14Z" fill="#FBBF24" />
+                </svg>
+              )}
+            </span>
+            <span>Farris Library</span>
           </button>
 
-          {/* Zone 2: 4 single-line navigation links */}
+          {/* Zone 2: 5 single-line navigation links including Jam Layanan shortcut */}
           <nav
             aria-label="Navigasi Utama"
             className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
@@ -382,6 +432,14 @@ export default function App() {
               }`}
             >
               Laporan & Email
+            </button>
+            <button
+              type="button"
+              onClick={() => setHoursModalOpen(true)}
+              className="inline-flex items-center gap-1.5 py-1.5 border-b-2 border-transparent text-slate-600 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+              <span>Jam Layanan</span>
             </button>
           </nav>
 
@@ -431,6 +489,14 @@ export default function App() {
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setHoursModalOpen(true)}
+            className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 text-indigo-700 font-medium"
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Jam Layanan</span>
+          </button>
         </div>
       </header>
 
@@ -535,7 +601,10 @@ export default function App() {
       </main>
 
       {/* Branded Library Footer */}
-      <footer className="mt-14 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 text-slate-200 border-t border-indigo-900/50">
+      <footer
+        id="info-perpustakaan"
+        className="mt-14 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 text-slate-200 border-t border-indigo-900/50"
+      >
         <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/10">
             {/* Brand & Custom Logo */}
@@ -735,6 +804,87 @@ export default function App() {
           }
         }}
       />
+
+      {/* Operating Hours Shortcut Modal */}
+      {hoursModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hours-modal-title"
+        >
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white">
+              <div className="flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-amber-300" />
+                <h2 id="hours-modal-title" className="text-base font-semibold">
+                  Jam Layanan Operasional
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHoursModalOpen(false)}
+                aria-label="Tutup dialog jam layanan"
+                className="p-1.5 text-indigo-200 hover:text-white rounded-md hover:bg-white/10 cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg text-xs">
+                <div className="px-4 py-3 flex items-center justify-between gap-3">
+                  <span className="font-medium text-slate-800">Senin – Jumat</span>
+                  <span className="font-mono font-semibold text-indigo-700 tabular-nums">
+                    08.00 – 20.00 WIB
+                  </span>
+                </div>
+                <div className="px-4 py-3 flex items-center justify-between gap-3">
+                  <span className="font-medium text-slate-800">Sabtu</span>
+                  <span className="font-mono font-semibold text-indigo-700 tabular-nums">
+                    08.00 – 17.00 WIB
+                  </span>
+                </div>
+                <div className="px-4 py-3 flex items-center justify-between gap-3 bg-slate-50/70">
+                  <span className="font-medium text-slate-600">Minggu &amp; Hari Libur</span>
+                  <span className="font-medium text-slate-500">Tutup (Katalog Online 24 Jam)</span>
+                </div>
+              </div>
+
+              <div className="p-3.5 bg-indigo-50/70 border border-indigo-200/70 rounded-lg space-y-1.5 text-xs text-slate-700">
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-indigo-700 shrink-0 mt-0.5" />
+                  <span>Jl. Pendidikan Raya No. 48, Menteng, Jakarta Pusat 10310</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                  <span className="font-mono tabular-nums">(021) 5082-4190</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHoursModalOpen(false);
+                    document.getElementById('info-perpustakaan')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-3.5 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-50 rounded-lg cursor-pointer transition-colors"
+                >
+                  Lihat Alamat &amp; Sosial Media
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHoursModalOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 rounded-lg cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

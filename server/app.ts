@@ -650,6 +650,13 @@ export function createApiApp(options: ApiAppOptions = {}): express.Express {
     res.json({ stats: buildDashboardAnalytics() });
   });
 
+  app.post('/api/visitors/track', (_req, res) => {
+    libraryStore.recordVisit();
+    const stats = buildDashboardAnalytics();
+    broadcastStats();
+    res.json({ stats });
+  });
+
   app.get('/api/activities', requireAuth, (req: AuthedRequest, res) => {
     const user = req.authUser!;
     const activities = libraryStore.getData().activities;

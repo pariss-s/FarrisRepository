@@ -6,6 +6,7 @@ import {
   Clock,
   Mail,
   ScanBarcode,
+  Users,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -123,8 +124,8 @@ export function DashboardSection({
         </div>
       </div>
 
-      {/* 4-Column KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 2-Column Public KPI Strip: Total Koleksi Buku & Statistik Pengunjung */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Koleksi Buku</span>
@@ -142,49 +143,69 @@ export function DashboardSection({
 
         <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Sedang Dipinjam</span>
-            <span className="p-2 rounded-lg bg-blue-50 text-blue-700">
-              <Activity className="w-4 h-4" />
+            <span>Statistik Pengunjung</span>
+            <span className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
+              <Users className="w-4 h-4" />
             </span>
           </div>
           <div className="mt-2 text-2xl font-bold font-mono text-slate-900 tabular-nums">
-            {analytics.activeLoans + analytics.overdueLoans} transaksi
+            {analytics.totalVisitors} kunjungan
           </div>
           <div className="mt-1 text-xs text-slate-500 tabular-nums">
-            Utilisasi koleksi {analytics.utilizationPct}%
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Jatuh Tempo & Terlambat</span>
-            <span className="p-2 rounded-lg bg-amber-50 text-amber-700">
-              <Clock className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono text-red-700 tabular-nums">
-            {analytics.overdueLoans} terlambat
-          </div>
-          <div className="mt-1 text-xs text-amber-700 tabular-nums">
-            {analytics.dueSoonLoans} akan jatuh tempo &lt;48 jam
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Pengingat Email Terkirim</span>
-            <span className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
-              <Mail className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono text-slate-900 tabular-nums">
-            {analytics.totalEmailsSent} email
-          </div>
-          <div className="mt-1 text-xs text-slate-500">
-            Pemicu otomatis & manual real-time
+            {analytics.todayVisitors} pengunjung hari ini · {analytics.totalMembers} anggota aktif
           </div>
         </div>
       </div>
+
+      {/* 3 Operational KPI Cards — Admin Only */}
+      {user?.role === 'admin' && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+              <span>Sedang Dipinjam</span>
+              <span className="p-2 rounded-lg bg-blue-50 text-blue-700">
+                <Activity className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2 text-2xl font-bold font-mono text-slate-900 tabular-nums">
+              {analytics.activeLoans + analytics.overdueLoans} transaksi
+            </div>
+            <div className="mt-1 text-xs text-slate-500 tabular-nums">
+              Utilisasi koleksi {analytics.utilizationPct}%
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+              <span>Jatuh Tempo &amp; Terlambat</span>
+              <span className="p-2 rounded-lg bg-amber-50 text-amber-700">
+                <Clock className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2 text-2xl font-bold font-mono text-red-700 tabular-nums">
+              {analytics.overdueLoans} terlambat
+            </div>
+            <div className="mt-1 text-xs text-amber-700 tabular-nums">
+              {analytics.dueSoonLoans} akan jatuh tempo &lt;48 jam
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+              <span>Pengingat Email Terkirim</span>
+              <span className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
+                <Mail className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2 text-2xl font-bold font-mono text-slate-900 tabular-nums">
+              {analytics.totalEmailsSent} email
+            </div>
+            <div className="mt-1 text-xs text-slate-500">
+              Pemicu otomatis &amp; manual real-time
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Charts */}
       <CirculationCharts analytics={analytics} />
