@@ -5,7 +5,20 @@ const FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getSessionSecret(): string {
   const configured = process.env.SESSION_SECRET?.trim();
-  return configured && configured.length >= 16 ? configured : FALLBACK_SECRET;
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    const seed = [
+      process.env.VERCEL_PROJECT_ID || '',
+      process.env.VERCEL_GIT_REPO_ID || '',
+      process.env.VERCEL_GIT_REPO_SLUG || '',
+      process.env.ADMIN_PASSCODE || '',
+      'farris-library-serverless-session',
+    ].join(':');
+    return crypto.createHash('sha256').update(seed).digest('hex');
+  }
+  return FALLBACK_SECRET;
 }
 
 export function hashPassword(password: string): string {
@@ -43,9 +56,12 @@ export function verifyEnvAdminPasscode(passcode: string): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
-interface TokenPayload {
+export interface TokenPayload {
   uid: string;
   role: 'admin' | 'member';
+  name?: string;
+  email?: string;
+  memberCode?: string;
   exp: number;
 }
 
@@ -53,6 +69,9 @@ export function issueBearerToken(user: UserRecord): string {
   const payload: TokenPayload = {
     uid: user.id,
     role: user.role,
+    name: user.name,
+    email: user.email,
+    memberCode: user.memberCode,
     exp: Date.now() + 24 * 60 * 60 * 1000,
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');

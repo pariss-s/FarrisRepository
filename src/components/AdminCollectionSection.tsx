@@ -338,13 +338,17 @@ export function AdminCollectionSection({
       )}
 
       {/* Quick Return Verification Strip */}
-      {activeLoans.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="flex items-center justify-between gap-4 mb-3">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Antrean Pengembalian & Verifikasi Barcode ({activeLoans.length})
-            </h3>
-          </div>
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+        <div className="flex items-center justify-between gap-4 mb-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Antrean Pengembalian & Verifikasi Barcode ({activeLoans.length})
+          </h3>
+        </div>
+        {activeLoans.length === 0 ? (
+          <p className="text-xs text-slate-500">
+            Belum ada peminjaman aktif yang menunggu verifikasi pengembalian.
+          </p>
+        ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {activeLoans.slice(0, 6).map((loan) => (
               <div
@@ -370,8 +374,8 @@ export function AdminCollectionSection({
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Add New Book Modal with Barcode Scanner Hook */}
       {showAddModal && (

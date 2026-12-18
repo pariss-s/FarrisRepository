@@ -141,8 +141,10 @@ export default function App() {
       }
     } catch (err) {
       console.error('Failed to load authenticated data:', err);
+      const msg = err instanceof Error ? err.message : 'Gagal memuat data akun.';
+      showToast(msg);
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     void loadPublicData();

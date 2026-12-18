@@ -59,7 +59,21 @@ function authenticateRequest(req: AuthedRequest): UserRecord | null {
   if (!payload) {
     return null;
   }
-  const user = libraryStore.getData().users.find((u) => u.id === payload.uid);
+  const data = libraryStore.getData();
+  let user = data.users.find((u) => u.id === payload.uid);
+  if (!user && payload.email) {
+    user = {
+      id: payload.uid,
+      name: payload.name || (payload.role === 'admin' ? 'Administrator' : 'Member'),
+      email: payload.email,
+      memberCode: payload.memberCode || (payload.role === 'admin' ? 'ADM-001' : 'ANG-2026-000'),
+      role: payload.role,
+      passwordHash: '',
+      createdAt: new Date().toISOString(),
+    };
+    data.users.push(user);
+    libraryStore.save();
+  }
   return user || null;
 }
 
